@@ -17,6 +17,12 @@ namespace APIFinancialContol.Controllers
         }
 
         #region Login
+        /// <summary>
+        /// Method responsble for login the user in System
+        /// </summary>
+        /// <param name="loginRequest"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
         [HttpPost("Login")]
         public IActionResult Login([FromBody] LoginRequest loginRequest)
         {
@@ -32,6 +38,55 @@ namespace APIFinancialContol.Controllers
                 else
                 {
                     throw new ArgumentException("Senha incorreta", "Tente novamente");
+                }
+            }
+            catch (ArgumentException ae)
+            {
+                return NotFound(ae.Message);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}");
+            }
+        }
+        #endregion
+
+        #region Insert
+        /// <summary>
+        /// Method responsable for inset the user in database
+        /// </summary>
+        /// <param name="client"></param>
+        /// <param name="Password"></param>
+        /// <returns></returns>
+        [HttpPost("Inset")]
+        public async Task<IActionResult> Inset([FromBody] Client client, string Password)
+        {
+            try
+            {
+                if (client != null && String.IsNullOrEmpty(Password))
+                {
+                    User user = new User()
+                    {
+                        ClientId = client.Id,
+                        Login = client.Login,
+                        Password = Password
+                    };
+
+                    await _context.User.AddAsync(user);
+                    int value = await _context.SaveChangesAsync();
+
+                    if (value == 1)
+                    {
+                        return Ok(user);
+                    }
+                    else
+                    {
+                        return BadRequest("Infelizmente não foi possivel salvar o usuário");
+                    }
+                }
+                else
+                {
+                    throw new ArgumentException("Cliente ou a senha estão vazio, Verifique!");
                 }
             }
             catch(ArgumentException ae)
