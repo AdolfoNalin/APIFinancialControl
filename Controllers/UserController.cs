@@ -147,5 +147,54 @@ namespace APIFinancialContol.Controllers
             }
         }
         #endregion
+
+        #region Delete
+        /// <summary>
+        /// Method responsable for delete the user in database
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpDelete("Delete")]
+        [Authorize]
+        public async Task<ActionResult> Delete([FromRoute] Guid id)
+        {
+            try
+            {
+                if(_context.User.Any(_u => _u.Id == id))
+                {
+                    User user = _context.User.Where(u => u.Id == id).FirstOrDefault()
+                        ?? throw new ArgumentNullException("Usuário não encontrado");
+
+                    _context.Remove(user);
+                    int value = await _context.SaveChangesAsync();
+
+                    if(value == 1)
+                    {
+                        return Ok($"Usuário: {user.Login} foi deletado com sucesso!");
+                    }
+                    else
+                    {
+                        return BadRequest("Houve um erro no banco de dados, infelizmente não foi possivel deletar");
+                    }
+                }
+                else
+                {
+                    throw new ArgumentException("Usuário não existe no banco de dados");
+                }
+            }
+            catch(ArgumentNullException ane)
+            {
+                return NotFound(ane.Message);
+            }
+            catch(ArgumentException ae)
+            {
+                return NotFound(ae.Message);
+            }
+            catch(Exception ex)
+            {
+                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}");
+            }
+        }
+        #endregion
     }
 }
