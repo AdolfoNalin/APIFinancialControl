@@ -2,6 +2,7 @@
 
 using APIFinancialContol.Data;
 using APIFinancialContol.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace APIFinancialContol.Controllers
@@ -96,6 +97,53 @@ namespace APIFinancialContol.Controllers
             catch (Exception ex)
             {
                 return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}");
+            }
+        }
+        #endregion
+
+        #region Update
+        /// <summary>
+        /// Method responsable for update the user in database
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
+        [HttpPut("Update")]
+        [Authorize]
+        public async Task<IActionResult> Update([FromBody] User user)
+        {
+            try
+            {
+                if(user is null)
+                {
+                    throw new ArgumentNullException("Usuário está vazio");
+                }
+                else
+                {
+                    if(_context.User.Any(u => u.Id == user.Id))
+                    {
+                        _context.User.Update(user);
+                        int value = await _context.SaveChangesAsync();
+
+                        return Ok("Usuário foi ataulizado com sucesso");
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Usuário não existe no banco de dados");
+                    }
+                }
+            }
+            catch(ArgumentNullException ane)
+            {
+                return NotFound(ane.Message);
+            }
+            catch(ArgumentException ae)
+            {
+                return NotFound(ae.Message);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}");
+
             }
         }
         #endregion
