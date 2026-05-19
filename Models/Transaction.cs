@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace APIFinancialContol.Models
 {
@@ -8,7 +9,12 @@ namespace APIFinancialContol.Models
         [Key]
         public Guid Id { get; set; }
         public Guid UserId { get; set; }
-        [DataType(DataType.Date)]
+
+        [Required(ErrorMessage = "É necessário a descrição")]
+        [MaxLength(100, ErrorMessage = "Maximo de 100 caracteris")]
+        public string Description { get; set; }
+
+        [DataType(DataType.DateTime)]
         public DateTime Date { get; set; }
 
         [Column(TypeName = "Decimal(18,2)")]
@@ -19,7 +25,8 @@ namespace APIFinancialContol.Models
             Id = Guid.NewGuid();
         }
 
+        [JsonIgnore]
         [ForeignKey(nameof(UserId))]
-        public User User { get; set; }
+        public User? User { get; set; }
     }
 }
