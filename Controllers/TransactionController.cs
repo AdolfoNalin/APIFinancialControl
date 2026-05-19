@@ -1,5 +1,6 @@
 ﻿using APIFinancialContol.Data;
 using APIFinancialContol.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,7 @@ namespace APIFinancialContol.Controllers
 {
     [ApiController]
     [Route("api/[Controller]")]
+    [Authorize]
     public class TransactionController : Controller
     {
         private readonly APIFinancialControlDbContext _context;
@@ -23,14 +25,14 @@ namespace APIFinancialContol.Controllers
         /// <param name="id">Id the user, parameter for search transactions</param>
         /// <returns></returns>
         [HttpGet("GetAll/{userId}")]
-        public async Task<IActionResult> GetAll([FromRoute] Guid id)
+        public async Task<IActionResult> GetAll([FromRoute] Guid userId)
         {
             try
             {
-                if (id != Guid.Empty)
+                if (userId != Guid.Empty)
                 {
 
-                    List<Transaction> transactions = await _context.Transaction.Where(t => t.UserId == id).OrderBy(t => t.Date).ToListAsync()
+                    List<Transaction> transactions = await _context.Transaction.Where(t => t.UserId == userId).OrderBy(t => t.Date).ToListAsync()
                         ?? throw new ArgumentNullException("Nenhuma transação foi encontrada");
 
                     return Ok(transactions);
@@ -59,7 +61,7 @@ namespace APIFinancialContol.Controllers
         /// <returns></returns>
         /// <exception cref="ArgumentNullException"></exception>
         /// <exception cref="ArgumentException"></exception>
-        [HttpPost("transaction")]
+        [HttpPost("Insert")]
         public  async Task<IActionResult> Insert([FromBody] Transaction transaction)
         {
             try
@@ -93,7 +95,7 @@ namespace APIFinancialContol.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}");
+                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}, {ex.InnerException}");
             }
         }
         #endregion
@@ -105,7 +107,7 @@ namespace APIFinancialContol.Controllers
         /// <param name="transaction"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentException"></exception>
-        [HttpPut("Transaction")]
+        [HttpPut("Update")]
         public async Task<IActionResult> Update([FromBody] Transaction transaction)
         {
             try
@@ -114,7 +116,7 @@ namespace APIFinancialContol.Controllers
                 {
                     throw new ArgumentNullException("Transação é vazia");
                 }
-                else if (await _context.Transaction.AnyAsync(t => t.UserId == transaction.Id))
+                else if (await _context.Transaction.AnyAsync(t => t.Id == transaction.Id))
                 {
                     _context.Transaction.Update(transaction);
                     int value = await _context.SaveChangesAsync();
@@ -151,7 +153,7 @@ namespace APIFinancialContol.Controllers
         /// <param name="transaction"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentException"></exception>
-        [HttpDelete("Transaction")]
+        [HttpDelete("Delete")]
         public async Task<IActionResult> Delete(Transaction transaction)
         {
             try
@@ -160,7 +162,7 @@ namespace APIFinancialContol.Controllers
                 {
                     throw new ArgumentNullException("Transação é vazia");
                 }
-                else if (await _context.Transaction.AnyAsync(t => t.UserId == transaction.Id))
+                else if (await _context.Transaction.AnyAsync(t => t.Id == transaction.Id))
                 { 
                     _context.Transaction.Remove(transaction);
                     int value = await _context.SaveChangesAsync();
