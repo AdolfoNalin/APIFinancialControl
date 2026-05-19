@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace APIFinancialContol.Models
 {
@@ -8,8 +9,6 @@ namespace APIFinancialContol.Models
         [Key]
         public Guid Id { get; set; }
 
-        public Guid UserId { get; set; }
-        [StringLength(500, ErrorMessage = "Limite de 500 caractéris")]
         public string Name { get; set; }
         [EmailAddress(ErrorMessage = "Digite Email válido")]
         public string Email { get; set; }
@@ -21,8 +20,5 @@ namespace APIFinancialContol.Models
         {
             Id = Guid.NewGuid();
         }
-
-        [ForeignKey(nameof(UserId))]
-        public User User { get; set; }
     }
 }
