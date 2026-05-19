@@ -1,20 +1,24 @@
 ﻿
 
 using APIFinancialContol.Data;
+using APIFinancialContol.Helpers;
 using APIFinancialContol.Models;
+using APIFinancialContol.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace APIFinancialContol.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class UserController : Controller
     {
         private readonly APIFinancialControlDbContext _context;
-        public UserController(APIFinancialControlDbContext context)
+        private readonly TokenService _tokenService;
+        public UserController(APIFinancialControlDbContext context, TokenService token)
         {
             _context = context;
+            _tokenService = token;
         }
 
         #region Login
@@ -31,10 +35,22 @@ namespace APIFinancialContol.Controllers
             {
                 User user = _context.User.Where<User>(u => u.Login.ToUpper().Contains(loginRequest.Login.ToUpper())).FirstOrDefault()
                     ?? throw new ArgumentNullException("Login incorreto", "Tente novamente");
+    
+                loginRequest.Password = GenerationHash.GeneratePassword(loginRequest.Password);
+
+                string token = _tokenService.GenerateToken(user);
 
                 if (user.Password.Equals(loginRequest.Password))
                 {
-                    return Ok(user);
+                    UserRequest request = new UserRequest()
+                    {
+                        Id = user.Id,
+                        ClientId = user.ClientId,
+                        Login = loginRequest.Login,
+                        Token = token
+                    };
+
+                    return Ok(request);
                 }
                 else
                 {
@@ -59,19 +75,15 @@ namespace APIFinancialContol.Controllers
         /// <param name="client"></param>
         /// <param name="Password"></param>
         /// <returns></returns>
-        [HttpPost("Inset")]
-        public async Task<IActionResult> Inset([FromBody] Client client, string Password)
+        [HttpPost("Insert")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Inset([FromBody] User user)
         {
             try
             {
-                if (client != null && String.IsNullOrEmpty(Password))
+                if (user != null)
                 {
-                    User user = new User()
-                    {
-                        ClientId = client.Id,
-                        Login = client.Login,
-                        Password = Password
-                    };
+                    user.Password = GenerationHash.GeneratePassword(user.Password);
 
                     await _context.User.AddAsync(user);
                     int value = await _context.SaveChangesAsync();
@@ -96,7 +108,7 @@ namespace APIFinancialContol.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}");
+                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}, {ex.InnerException}");
             }
         }
         #endregion
@@ -154,7 +166,7 @@ namespace APIFinancialContol.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [HttpDelete("Delete")]
+        [HttpDelete("Delete/{id}")]
         [Authorize]
         public async Task<ActionResult> Delete([FromRoute] Guid id)
         {
