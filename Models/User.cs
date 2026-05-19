@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace APIFinancialContol.Models
 {
@@ -15,7 +16,7 @@ namespace APIFinancialContol.Models
         public string Login { get; set; }
 
         [Required(ErrorMessage = "É necessário a senha")]
-        [StringLength(8)]
+        [MaxLength(100, ErrorMessage = "Maximo de caracteris")]
         public string Password { get; set; }
 
         public User()
@@ -23,7 +24,8 @@ namespace APIFinancialContol.Models
             Id = Guid.NewGuid();
         }
 
+        [JsonIgnore]
         [ForeignKey(nameof(ClientId))]
-        public Client Client { get; set; }
+        public Client? Client { get; set; }
     }
 }
