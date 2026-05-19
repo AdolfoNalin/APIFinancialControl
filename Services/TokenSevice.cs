@@ -15,6 +15,12 @@ namespace APIFinancialContol.Services
             _configuration = configuration;
         }
 
+        #region GenerateToken
+        /// <summary>
+        /// Method resposable for generate token for user login
+        /// </summary>
+        /// <param name="user"></param>
+        /// <returns></returns>
         public string GenerateToken(User user)
         {
             try
@@ -48,5 +54,6 @@ namespace APIFinancialContol.Services
             }
 
         }
+        #endregion
     }
 }
