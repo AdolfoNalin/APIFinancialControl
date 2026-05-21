@@ -56,7 +56,7 @@ namespace APIFinancialContol.Controllers
 
         #region GetDate
         [HttpGet("GetDate")]
-        public async Task<IActionResult> GetDate([FromBody]DateTime startDate, DateTime endDate)
+        public async Task<IActionResult> GetDate([FromQuery]DateTime startDate, DateTime endDate)
         {
             try
             {
@@ -177,17 +177,18 @@ namespace APIFinancialContol.Controllers
         /// <param name="transaction"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentException"></exception>
-        [HttpDelete("Delete")]
-        public async Task<IActionResult> Delete(Transaction transaction)
+        [HttpDelete("Delete/{transactionId}")]
+        public async Task<IActionResult> Delete([FromRoute]Guid transactionId)
         {
             try
             {
-                if (transaction is null)
+                if (Guid.Empty == transactionId || String.IsNullOrEmpty(transactionId.ToString()))
                 {
                     throw new ArgumentNullException("Transação é vazia");
                 }
-                else if (await _context.Transaction.AnyAsync(t => t.Id == transaction.Id))
+                else if (await _context.Transaction.AnyAsync(t => t.Id == transactionId))
                 { 
+                    Transaction transaction = await _context.Transaction.Where(t => t.Id == transactionId).FirstAsync();
                     _context.Transaction.Remove(transaction);
                     int value = await _context.SaveChangesAsync();
 
@@ -202,7 +203,6 @@ namespace APIFinancialContol.Controllers
                 }
                 else
                 {
-                   
                     throw new ArgumentException("Transação não existe no banco de dados");
                 }
             }
