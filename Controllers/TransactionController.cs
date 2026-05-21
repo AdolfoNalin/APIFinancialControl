@@ -1,4 +1,5 @@
-﻿using APIFinancialContol.Data;
+﻿using System.Net.Http.Headers;
+using APIFinancialContol.Data;
 using APIFinancialContol.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -49,6 +50,29 @@ namespace APIFinancialContol.Controllers
             catch (Exception ex)
             {
                 return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}");
+            }
+        }
+        #endregion
+
+        #region GetDate
+        [HttpGet("GetDate")]
+        public async Task<IActionResult> GetDate([FromBody]DateTime startDate, DateTime endDate)
+        {
+            try
+            {
+                List<Transaction> transactions = await _context.Transaction.Where(t => t.Date.Date == startDate.Date.Date && 
+                t.Date.Date == endDate.Date.Date).OrderBy(t => t.Description).ToListAsync()
+                ?? throw new ArgumentNullException("Nenhum transação encontrada");
+
+                return Ok(transactions);
+            }
+            catch(ArgumentNullException ane)
+            {
+                return NotFound(ane.Message);
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}"); 
             }
         }
         #endregion
