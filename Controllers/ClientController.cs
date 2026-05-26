@@ -152,18 +152,19 @@ namespace APIFinancialContol.Controllers
         /// </summary>
         /// <param name="client"></param>
         /// <returns></returns>
-        [HttpDelete("Delete")]
+        [HttpDelete("Delete/{clientId}")]
         [Authorize]
-        public async Task<IActionResult> DeleteAsync([FromBody] Client client)
+        public async Task<IActionResult> DeleteAsync([FromRoute] Guid clientId)
         {
             try
             {
-                if (client is null)
+                if (Guid.Empty == clientId || String.IsNullOrEmpty(clientId.ToString()))
                 {
                     throw new ArgumentNullException("Cliente não pode ser nulo");
                 }
-                else if (await _context.Client.AnyAsync(c => c.Email.Equals(client.Email)))
+                else if (await _context.Client.AnyAsync(c => c.Id == clientId))
                 {
+                    Client client = await _context.Client.Where(c => c.Id == clientId).FirstOrDefaultAsync();
                     _context.Client.Remove(client);
                     int value = await _context.SaveChangesAsync();
 
