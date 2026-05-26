@@ -19,11 +19,6 @@ namespace APIFinancialContol.Models
         [MaxLength(100, ErrorMessage = "Maximo de caracteris")]
         public string Password { get; set; }
 
-        public User()
-        {
-            Id = Guid.NewGuid();
-        }
-
         [JsonIgnore]
         [ForeignKey(nameof(ClientId))]
         public Client? Client { get; set; }
