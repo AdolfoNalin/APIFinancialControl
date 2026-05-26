@@ -77,7 +77,7 @@ namespace APIFinancialContol.Controllers
         /// <returns></returns>
         [HttpPost("Insert")]
         [AllowAnonymous]
-        public async Task<IActionResult> Inset([FromBody] User user)
+        public async Task<IActionResult> Insert([FromBody] User user)
         {
             try
             {
@@ -90,11 +90,11 @@ namespace APIFinancialContol.Controllers
 
                     if (value == 1)
                     {
-                        return Ok(user);
+                        return Ok(true);
                     }
                     else
                     {
-                        return BadRequest("Infelizmente não foi possivel salvar o usuário");
+                        return BadRequest(false);
                     }
                 }
                 else
