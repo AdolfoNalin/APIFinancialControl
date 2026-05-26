@@ -9,16 +9,13 @@ namespace APIFinancialContol.Models
         [Key]
         public Guid Id { get; set; }
 
+        [MaxLength(100, ErrorMessage = "")]
         public string Name { get; set; }
+
         [EmailAddress(ErrorMessage = "Digite Email válido")]
         public string Email { get; set; }
 
         [Column(TypeName = "decimal(10,2)")]
-        public decimal Salari { get; set; }
-
-        public Client()
-        {
-            Id = Guid.NewGuid();
-        }
+        public decimal Salary { get; set; }
     }
 }
