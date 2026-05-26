@@ -36,7 +36,7 @@ namespace APIFinancialContol.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("Salari")
+                    b.Property<decimal>("Salary")
                         .HasColumnType("decimal(10,2)");
 
                     b.HasKey("Id");
