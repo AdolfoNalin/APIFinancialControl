@@ -4,6 +4,11 @@ using System.Text.Json.Serialization;
 
 namespace APIFinancialContol.Models
 {
+    public enum TransactionType
+    { 
+        Income,
+        Expenses
+    }
     public class Transaction
     {
         [Key]
@@ -17,13 +22,11 @@ namespace APIFinancialContol.Models
         [DataType(DataType.DateTime)]
         public DateTime Date { get; set; }
 
+        [Required(ErrorMessage = "É necessário o tipo de transferência")]
+        public TransactionType Type { get; set; }
+
         [Column(TypeName = "Decimal(18,2)")]
         public decimal Value { get; set; }
-
-        public Transaction()
-        {
-            Id = Guid.NewGuid();
-        }
 
         [JsonIgnore]
         [ForeignKey(nameof(UserId))]
