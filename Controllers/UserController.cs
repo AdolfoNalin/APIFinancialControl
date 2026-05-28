@@ -33,33 +33,44 @@ namespace APIFinancialContol.Controllers
         {
             try
             {
-                User user = _context.User.Where<User>(u => u.Login.ToUpper().Contains(loginRequest.Login.ToUpper())).FirstOrDefault()
-                    ?? throw new ArgumentNullException("Login incorreto", "Tente novamente");
-    
-                loginRequest.Password = GenerationHash.GeneratePassword(loginRequest.Password);
-
-                string token = _tokenService.GenerateToken(user);
-
-                if (user.Password.Equals(loginRequest.Password))
+                if(loginRequest != null)
                 {
-                    UserRequest request = new UserRequest()
-                    {
-                        Id = user.Id,
-                        ClientId = user.ClientId,
-                        Login = loginRequest.Login,
-                        Token = token
-                    };
+                    User user = _context.User.Where<User>(u => u.Login.ToUpper().Contains(loginRequest.Login.ToUpper())).FirstOrDefault()
+                        ?? throw new NullReferenceException("Login incorreto");
+        
+                    loginRequest.Password = GenerationHash.GeneratePassword(loginRequest.Password);
 
-                    return Ok(request);
+                    string token = _tokenService.GenerateToken(user);
+
+                    if (user.Password.Equals(loginRequest.Password))
+                    {
+                        UserRequest request = new UserRequest()
+                        {
+                            Id = user.Id,
+                            ClientId = user.ClientId,
+                            Login = loginRequest.Login,
+                            Token = token
+                        };
+
+                        return Ok(request);
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Senha incorreta", "Tente novamente");
+                    }
                 }
                 else
                 {
-                    throw new ArgumentException("Senha incorreta", "Tente novamente");
+                    throw new ArgumentNullException("Preencha todos os campos");
                 }
+            }
+            catch(NullReferenceException nre)
+            {
+                return NotFound(nre.Message);
             }
             catch (ArgumentException ae)
             {
-                return NotFound(ae.Message);
+                return BadRequest(ae.Message);
             }
             catch (Exception ex)
             {
@@ -150,7 +161,7 @@ namespace APIFinancialContol.Controllers
             }
             catch(ArgumentException ae)
             {
-                return NotFound(ae.Message);
+                return BadRequest(ae.Message);
             }
             catch (Exception ex)
             {
