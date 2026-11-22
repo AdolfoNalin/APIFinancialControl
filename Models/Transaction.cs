@@ -20,7 +20,7 @@ namespace APIFinancialContol.Models
         public string Description { get; set; }
 
         [DataType(DataType.DateTime)]
-        public DateTime Date { get; set; }
+        public DateOnly Date { get; set; }
 
         [Required(ErrorMessage = "É necessário o tipo de transferência")]
         public TransactionType Type { get; set; }

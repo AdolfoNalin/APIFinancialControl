@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Headers;
+﻿using System.Collections.ObjectModel;
+using System.Net.Http.Headers;
 using APIFinancialContol.Data;
 using APIFinancialContol.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -19,7 +20,7 @@ namespace APIFinancialContol.Controllers
             _context = context;
         }
 
-        #region GetAll
+        #region GetAll  
         /// <summary>
         /// Method responsable for filter the transaction where userid is equails is id
         /// </summary>
@@ -56,23 +57,23 @@ namespace APIFinancialContol.Controllers
 
         #region GetDate
         [HttpGet("GetDate")]
-        public async Task<IActionResult> GetDate([FromQuery]DateTime startDate, DateTime endDate)
+        public async Task<IActionResult> GetDate([FromBody] Guid userId, DateOnly startDate, DateOnly endDate)
         {
             try
             {
-                List<Transaction> transactions = await _context.Transaction.Where(t => t.Date.Date == startDate.Date.Date && 
-                t.Date.Date == endDate.Date.Date).OrderBy(t => t.Description).ToListAsync()
-                ?? throw new ArgumentNullException("Nenhum transação encontrada");
+                List<Transaction> transactions = await _context.Transaction.Where(t => t.Date == startDate
+                && t.Date == endDate).ToListAsync()
+                ?? throw new NullReferenceException("Nenhuma transação encontrada");
 
                 return Ok(transactions);
             }
-            catch(ArgumentNullException ane)
+            catch(NullReferenceException nre)
             {
-                return NotFound(ane.Message);
+                return NotFound(nre.Message);
             }
-            catch (System.Exception ex)
+            catch(Exception ex)
             {
-                return BadRequest($"{ex.Message}, {ex.StackTrace}, {ex.HelpLink}"); 
+                return BadRequest(ex.InnerException?.Message);
             }
         }
         #endregion
